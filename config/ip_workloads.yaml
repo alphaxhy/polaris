@@ -545,9 +545,9 @@ workloads:
     module : ScaledYOLOv4Validation@scaled_yolov4_validation.py
     instances:
       yolov4-csp : {yaml_cfg_path: 'https://raw.githubusercontent.com/WongKinYiu/ScaledYOLOv4/refs/heads/yolov4-large/models/yolov4-csp.yaml', in_channels: 3, in_resolution: 640, bs: 1}
-    name: EALSS
-    basedir: workloads/EA-LSS
-    module : EALSS@ealss_ttsim.py
+    name: EA_LSS
+    basedir: workloads/EA_LSS
+    module : EA_LSS@ealss_ttsim.py
     params :
       imc           : 256
       lic           : 384
