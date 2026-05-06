@@ -29,9 +29,9 @@ def multi_scale_deformable_attn(value, value_spatial_shapes, sampling_locations,
         value_l_ = ttnn.permute(value_l_, (0, 2, 1))
         value_l_ = ttnn.reshape(value_l_, [bs * num_heads, embed_dims, H_, W_]) # int(H_.item()), int(W_.item())])
 
-        sampling_grids.set_module(module)
-        sampling_grid_l_ = sampling_grids[:, :, :, level]
-        sampling_grid_l_tensor_ = ttnn._rand(sampling_grid_l_.shape, dtype=ttnn.bfloat16, device=device)
+        sg_shape = list(sampling_grids.shape)
+        sampling_grid_l_shape = sg_shape[:3] + sg_shape[4:]
+        sampling_grid_l_tensor_ = ttnn._rand(sampling_grid_l_shape, dtype=ttnn.bfloat16, device=device)
         sampling_grid_l_ = ttnn.permute(sampling_grid_l_tensor_, (0, 2, 1, 3, 4))
 
         sampling_grid_l_ = ttnn.reshape(
@@ -108,7 +108,20 @@ def bbox_xyxy_to_cxcywh(bbox):
 
 
 def bbox_cxcywh_to_xyxy(bbox):
-    cx, cy, w, h = ttnn.split(bbox, (1, 1, 1, 1), dim=-1)
+    # Calculate output shape for split
+    bbox_shape = list(bbox.shape)
+    output_shape = bbox_shape[:-1] + [1]  # Last dim becomes 1
+
+    # Create output template
+    output_template = ttnn.Tensor(
+        shape=output_shape,
+        dtype=ttnn.bfloat16,
+        device=bbox.device,
+        layout=ttnn.Layout.TILE_LAYOUT,
+    )
+
+    # Split into 4 parts
+    cx, cy, w, h = ttnn.split(bbox, output_template, num_outputs=4, dim=-1)
 
     bbox_new = [ttnn.multiply((cx - 0.5), w), ttnn.multiply((cy - 0.5), h), ttnn.multiply((cx + 0.5), w), ttnn.multiply((cy + 0.5), h)]
     return ttnn.concat(bbox_new, dim=-1)
