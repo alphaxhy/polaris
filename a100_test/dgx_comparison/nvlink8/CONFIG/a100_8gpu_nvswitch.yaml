@@ -1,0 +1,114 @@
+devname: A100_NVSwitch
+interconnect_bw_GBps: 600.0
+ipgroups:
+-   freq_MHz: null
+    ipname: ga100_sm
+    ipobj:
+        iptype: compute
+        l2_cache:
+            bytes_per_clk_per_bank: 128
+            num_banks: 40
+        name: ga100_sm
+        pipes:
+        -   freq_MHz: 1410.0
+            instructions:
+            -   name: mac
+                tpt:
+                    bf16: 256.0
+                    fp16: 256.0
+                    fp64: 32.0
+                    int8: 512.0
+                    tf32: 128.0
+            name: tensor_core
+            num_units: 4
+            systolic_depth: 1
+        -   freq_MHz: 1410.0
+            instructions:
+            -   name: add
+                tpt:
+                    fp32: 1.0
+                    fp64: 0.5
+                    int32: 1.0
+            -   name: sub
+                tpt:
+                    fp32: 1.0
+                    fp64: 0.5
+                    int32: 1.0
+            -   name: mul
+                tpt:
+                    fp32: 1.0
+                    fp64: 0.5
+                    int32: 1.0
+            -   name: mac
+                tpt:
+                    fp32: 1.0
+                    fp64: 0.5
+                    int32: 1.0
+            -   name: div
+                tpt:
+                    fp32: 0.5
+                    fp64: 0.25
+            -   name: exp
+                tpt:
+                    fp32: 0.5
+            -   name: sqrt
+                tpt:
+                    fp32: 0.5
+            -   name: rsqrt
+                tpt:
+                    fp32: 0.5
+            -   name: log
+                tpt:
+                    fp32: 0.5
+            -   name: tanh
+                tpt:
+                    fp32: 0.25
+            -   name: sin
+                tpt:
+                    fp32: 0.5
+            -   name: cos
+                tpt:
+                    fp32: 0.5
+            -   name: mov
+                tpt:
+                    fp32: 1.0
+            -   name: max
+                tpt:
+                    fp32: 1.0
+            -   name: min
+                tpt:
+                    fp32: 1.0
+            -   name: cmp
+                tpt:
+                    fp32: 1.0
+            -   name: reciprocal
+                tpt:
+                    fp32: 0.5
+            name: cuda_core
+            num_units: 64
+            systolic_depth: 1
+    iptype: compute
+    num_units: 108
+    ramp_penalty: 200.0
+    systolic_depth: null
+-   freq_MHz: null
+    ipname: hbm2e
+    ipobj:
+        data_bits: 1024
+        data_rate: 1
+        freq_MHz: 1328.0
+        iptype: memory
+        name: hbm2e
+        size_GB: 80
+        stacks: 6
+        technology: HBM2e
+        transfer_rate_GTs: 15.936
+    iptype: memory
+    num_units: 1
+    ramp_penalty: 0.0
+    systolic_depth: null
+name: a100_8gpu_nvswitch
+num_devices: 8
+operator_lookup_core_count: null
+operator_lookup_file: null
+operator_lookup_hybrid_curve: false

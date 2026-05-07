@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: (C) 2025 Tenstorrent AI ULC
+# SPDX-License-Identifier: Apache-2.0
+#
+# NVIDIA A100 (GA100) Architecture Specification
+# ===============================================
+# Reference: https://www.nvidia.com/en-us/data-center/a100/
+#
+# Key specifications:
+#   GA100 die: 128 SM, A100 enables 108 SM
+#   SM clock: 1410 MHz base, 1560 MHz boost (use 1410 for conservative modeling)
+#   Tensor Cores: 4 per SM (3rd gen)
+#   CUDA Cores: 64 FP32 per SM
+#   L2 Cache: 40 MB
+#   HBM2e: 80 GB / 2039 GB/s bandwidth (80GB variant)
+#
+# Modeling approach maps Polaris SM ↔ Tensix, Tensor Core ↔ matrix pipe,
+# CUDA Core ↔ vector pipe.
+#
+# Tensor Core throughput (per SM, per cycle):
+#   FP16/BF16: 2048 FMA ops = 1024 MAC (4 TC × 256 MAC/TC)
+#   TF32:      1024 FMA ops =  512 MAC (4 TC × 128 MAC/TC)
+#   INT8:      4096 INT ops = 2048 MAC (4 TC × 512 MAC/TC)
+#   FP64:       256 FMA ops =  128 MAC (4 TC ×  32 MAC/TC)
+#
+# CUDA Core throughput (per SM, per cycle):
+#   FP32: 64 FMA (1 per CUDA Core)
+#   FP64: 32 FMA
+#   Special functions (exp, rsqrt): ~half rate
+#
+# Memory bandwidth:
+#   HBM2e: 2039 GB/s (6 stacks × 1024-bit × 2.656 GT/s / 8)
+#   L2:    ~7.2 TB/s (40 slices × 128 B/clk × 1410 MHz, on-die)
+
+ipblocks:
+    -   name: ga100_sm
+        iptype: compute
+        l2_cache:
+            num_banks: 40
+            bytes_per_clk_per_bank: 128
+        pipes:
+        -   name: tensor_core
+            num_units   : 4            # 4 Tensor Cores per SM
+            freq_MHz    : 1410
+            systolic_depth: 1
+            instructions:
+            # Tensor Core MAC throughput (per Tensor Core, per cycle)
+            -   {name: mac, tpt: { bf16: 256, fp16: 256, tf32: 128, int8: 512, fp64: 32 }}
+
+        -   name: cuda_core
+            num_units   : 64           # 64 CUDA Cores per SM
+            freq_MHz    : 1410
+            instructions:
+            # CUDA Core arithmetic — instruction names match TTSIM conventions
+            # Each CUDA Core does 1 FMA or 1 ADD per cycle (at FP32).
+            # Throughput is per CUDA Core per cycle, scaled by 64 cores × 108 SM.
+            -   {name: add,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: sub,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: mul,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: mac,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: div,   tpt: { fp32: 0.5, fp64: 0.25 }}
+            # Special function units — shared across SM, lower throughput
+            -   {name: exp,   tpt: { fp32: 0.5 }}
+            -   {name: sqrt,  tpt: { fp32: 0.5 }}
+            -   {name: rsqrt, tpt: { fp32: 0.5 }}
+            -   {name: log,   tpt: { fp32: 0.5 }}
+            -   {name: tanh,  tpt: { fp32: 0.25 }}
+            -   {name: sin,   tpt: { fp32: 0.5 }}
+            -   {name: cos,   tpt: { fp32: 0.5 }}
+            -   {name: mov,   tpt: { fp32: 1.0 }}
+            -   {name: max,   tpt: { fp32: 1.0 }}
+            -   {name: min,   tpt: { fp32: 1.0 }}
+            -   {name: cmp,   tpt: { fp32: 1.0 }}
+            -   {name: reciprocal, tpt: { fp32: 0.5 }}
+
+    -   name: hbm2e
+        iptype: memory
+        technology: HBM2e
+        data_bits : 1024               # Per-stack bus width
+        data_rate : 1                  # DDR is handled by the 2x factor in formula
+        freq_MHz  : 1328               # Memory clock → 2.656 GT/s effective
+        size_GB   : 80
+        stacks    : 6                  # 6 HBM2e stacks
+        transfer_rate_GTs : 15.936     # 2 × 1.328 × 6 × 1 = 15.936 GT/s
+
+packages:
+    -   name: A100
+        instances:
+        -   name: a100_80g_pcie
+            ipgroups:
+            -   ipname: ga100_sm
+                iptype: compute
+                num_units   : 108       # 108 SMs (GA100 has 128, A100 enables 108)
+                ramp_penalty: 200       # CUDA kernel launch overhead (~200 cycles)
+                ip_overrides:
+                    pipes.tensor_core.freq_MHz: 1410
+                    pipes.cuda_core.freq_MHz: 1410
+            -   ipname: hbm2e
+                iptype: memory
+                num_units: 1
+
+        -   name: a100_80g_sxm
+            ipgroups:
+            -   ipname: ga100_sm
+                iptype: compute
+                num_units   : 108
+                ramp_penalty: 200
+                ip_overrides:
+                    pipes.tensor_core.freq_MHz: 1410
+                    pipes.cuda_core.freq_MHz: 1410
+            -   ipname: hbm2e
+                iptype: memory
+                num_units: 1
+
+# A100 Peak Performance (for reference):
+# Tensor Core:
+#   FP16/BF16: 2048 MAC/SM/cycle × 108 SM × 2 (MAC→FMA) × 1.41 GHz = 312 TFLOPS ✓
+#   INT8:      4096 OPS/SM/cycle × 108 SM × 1.41 GHz = 624 TOPS ✓
+#   TF32:      1024 FMA/SM/cycle × 108 SM × 1.41 GHz = 156 TFLOPS ✓
+# CUDA Core:
+#   FP32:      64 FMA/SM/cycle × 108 SM × 2 (FMA→FLOP) × 1.41 GHz = 19.5 TFLOPS ✓
+# Memory:
+#   HBM2e BW:  1536 B/clk × 1.328 GHz = 2039 GB/s ✓
+#   L2 BW:     40 × 128 × 1.41 GHz = 7.2 TB/s

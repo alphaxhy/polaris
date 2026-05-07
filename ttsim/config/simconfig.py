@@ -485,6 +485,11 @@ class PackageInstanceModel(BaseModel, extra='forbid'):
     operator_lookup_core_count: Optional[int] = None
     #: When True, ``entry_type: hybrid`` LUT rows use embedded ``curve`` stats at runtime core count.
     operator_lookup_hybrid_curve: bool = False
+    #: Number of devices in a multi-device (e.g. tensor-parallel) configuration. 1 = single device.
+    num_devices: Optional[int] = 1
+    #: Per-device interconnect bandwidth in GB/s (bidirectional) for multi-device.
+    #: E.g., A100 NVSwitch = 600 GB/s per GPU. Only meaningful when num_devices > 1.
+    interconnect_bw_GBps: Optional[float] = None
 
     def get_ipgroup(self, iptype: str) -> IPGroupModel:
         matching = [ipgroup for ipgroup in self.ipgroups if ipgroup.iptype == iptype]

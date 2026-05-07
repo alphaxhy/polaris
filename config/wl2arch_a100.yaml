@@ -1,0 +1,202 @@
+# SPDX-FileCopyrightText: (C) 2025 Tenstorrent AI ULC
+# SPDX-License-Identifier: Apache-2.0
+#
+# NVIDIA A100 Workload-to-Architecture Mapping
+# =============================================
+#
+# Defines how AI operators map onto A100's compute/memory hierarchy:
+#   Tensor Core → dense matrix ops (Matmul, Conv)
+#   CUDA Core  → elementwise, reduction, data movement ops
+
+op_data_type_spec:
+  # A100 Tensor Core sweet spot is BF16 (native support with ~312 TFLOPS)
+  global_type: bf16
+  override:
+    # CUDA-only ops that require FP32 for numerical stability
+    softmax: fp32
+    layernorm: fp32
+    batchnorm: fp32
+    sigmoid: fp32
+    tanh: fp32
+    # Training-specific (future use)
+    dropout: fp32
+
+# Ops that are no-ops in inference and can be removed from the graph
+op_removal_spec:
+  - Dropout
+  - Identity
+  - Constant
+  - ConstantOfShape
+
+# Operator fusion patterns for CUDA graph / CUDNN graph capture.
+# Tensor Core fusion patterns (most common for LLMs):
+#   - Attention block: QKV projection → matmul + scale + softmax
+#   - FFN block: matmul + bias + activation
+#   - Conv block: conv + normalization + activation
+op_fusion_spec:
+  # Transformer attention patterns
+  - [Matmul, Add, Matmul, Add, Gelu]          # GPT FFN
+  - [Matmul, Mul, Softmax]                     # Attention softmax
+  - [Matmul, Mul, Add, Softmax]                # Causal masked attention
+  - [Matmul, Add]                              # Linear + bias
+  - [Matmul, Gelu, Add]                        # FFN fused
+  - [Matmul, Add, Split]                       # QKV projection fused
+
+  # Transformer attention + LayerNorm patterns
+  - [Add, LayerNormalization, Matmul, Add, Matmul, Add, Gelu]  # Pre-LN transformer block
+  - [Add, LayerNormalization, Matmul, Add, Split]               # Pre-LN QKV
+  - [Add, LayerNormalization, Matmul]                           # Pre-LN simple
+  - [Add, LayerNormalization]                                    # Add + LayerNorm
+
+  # Convolution patterns for vision models
+  - [Conv, BatchNormalization, Relu]           # Conv + BN + ReLU
+  - [Conv, BatchNormalization, Relu, MaxPool]  # Conv block
+  - [Conv, BatchNormalization, LeakyRelu]      # Conv + BN + LeakyReLU
+  - [Conv, BatchNormalization, Sigmoid, Mul]   # Conv + BN + Sigmoid (gated)
+  - [Conv, BatchNormalization, Mul]            # Conv + BN + scale
+  - [Conv, BatchNormalization]                 # Conv + BN
+
+  # ResNet block patterns
+  - [Conv, BatchNormalization, Add, Relu]      # ResNet shortcut
+  - [Conv, BatchNormalization, Relu]
+
+  # EfficientNet / MobileNet style
+  - [Conv, GroupNormalization, Relu]
+  - [Conv, GroupNormalization]
+
+  # Data movement fusion
+  - [Reshape, Transpose, Transpose]
+  - [Reshape, Transpose]
+  - [Transpose, Transpose]
+
+op_rsrc_spec:
+  compute:
+    # Tensor Core (matrix pipe): dense linear algebra ops
+    # A100 Tensor Cores natively accelerate:
+    #   - FP16/BF16: 256 MAC/TC/clk (4 TC/SM = 1024 MAC/SM/clk)
+    #   - INT8:      512 MAC/TC/clk (4 TC/SM = 2048 MAC/SM/clk)
+    #   - TF32:      128 MAC/TC/clk (4 TC/SM = 512 MAC/SM/clk)
+    tensor_core:
+      - Matmul
+      - BatchMatmul
+      - Conv
+      - Conv1d
+      - Conv2d
+      - Conv3d
+      - ConvTranspose
+      - ConvTranspose2d
+      - Gemm
+      - Linear
+      - MultiheadAttention
+
+    # CUDA Core (vector pipe): all other ops
+    # Includes elementwise, reduction, normalization, activation, data movement
+    cuda_core:
+      - Abs
+      - Acos
+      - Acosh
+      - AdaptiveAvgPool2d
+      - Add
+      - And
+      - ArgMax
+      - ArgMin
+      - Asin
+      - Asinh
+      - Atan
+      - Atanh
+      - Atan2
+      - AveragePool
+      - AveragePool2d
+      - BatchNormalization
+      - Cast
+      - Ceil
+      - Clip
+      - Concat
+      - Constant
+      - ConstantOfShape
+      - Cos
+      - Cosh
+      - CumSum
+      - DequantizeLinear
+      - Div
+      - Dropout
+      - Equal
+      - Erf
+      - Exp
+      - Expand
+      - Flatten
+      - Floor
+      - Gather
+      - GatherND
+      - Gelu
+      - GlobalAveragePool
+      - Greater
+      - GridSample
+      - GroupNormalization
+      - HardSigmoid
+      - Hardswish
+      - Identity
+      - InstanceNormalization
+      - LayerNormalization
+      - LeakyRelu
+      - Less
+      - Log
+      - LogSoftmax
+      - Max
+      - MaxPool
+      - MaxPool2d
+      - Mean
+      - Min
+      - Mish
+      - Mod
+      - Mul
+      - Neg
+      - NonMaxSuppression
+      - NonZero
+      - Not
+      - Or
+      - Pad
+      - Permute
+      - Pow
+      - Prelu
+      - QuantizeLinear
+      - Reciprocal
+      - ReduceL2
+      - ReduceMax
+      - ReduceMean
+      - ReduceMin
+      - ReduceProd
+      - ReduceSum
+      - Relu
+      - Relu6
+      - Reshape
+      - Resize
+      - Round
+      - ScatterElements
+      - ScatterND
+      - Shape
+      - Shrink
+      - Sigmoid
+      - Sign
+      - Sin
+      - Sinh
+      - Slice
+      - Softmax
+      - SoftmaxCrossEntropyLoss
+      - Softplus
+      - Softsign
+      - Split
+      - Sqrt
+      - Squeeze
+      - Sub
+      - Sum
+      - Tanh
+      - ThresholdedRelu
+      - Tile
+      - TopK
+      - TorchGather
+      - Transpose
+      - Trilu
+      - Unsqueeze
+      - Upsample
+      - Where

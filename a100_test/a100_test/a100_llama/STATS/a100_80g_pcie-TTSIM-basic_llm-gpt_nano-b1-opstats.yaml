@@ -1,0 +1,2028 @@
+archname: A100
+batch: 1
+devname: a100_80g_pcie
+freq_MHz: 1410.0
+operatorstats:
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 32
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - wte.param
+    - tokens
+    inParamCount: 2412336
+    input_tensors: wte.param[50257x48]:float32;tokens[1x32]:int64
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 1
+    opclass: None
+    opname: wte
+    opnum: 0
+    optype: Gather
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - wte.out
+    output_tensors: wte.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 1.0
+    vector_pipe_util: 0.003605769230769231
+    weight_tensors: wte.param[50257x48]:float32
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 32
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - wpe.param
+    - mask
+    inParamCount: 1536
+    input_tensors: wpe.param[32x48]:float32;mask[1x32]:int64
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 1
+    opclass: None
+    opname: wpe
+    opnum: 1
+    optype: Gather
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - wpe.out
+    output_tensors: wpe.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 1.0
+    vector_pipe_util: 0.003605769230769231
+    weight_tensors: wpe.param[32x48]:float32
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 243.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 211.0
+    ideal_msecs: 0.00014964539007092197
+    inActCount: 3072
+    inBytes: 6144
+    inElems: 3072
+    inList:
+    - wte.out
+    - wpe.out
+    inParamCount: 0
+    input_tensors: wte.out[1x32x48]:float32;wpe.out[1x32x48]:float32
+    instr_count: 1536
+    instrs:
+        add: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.023222748815165877
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013270142180094787
+    memory_traffic: 0.0
+    msecs: 0.0001723404255319149
+    op_rpt_count: 1
+    opclass: None
+    opname: add_emb
+    opnum: 2
+    optype: Add
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - add_emb.out
+    output_tensors: add_emb.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 8.0
+    vector_pipe_util: 0.028436018957345974
+    weight_tensors: ''
+-   attrs:
+        prob: 0.1
+        train_mode: true
+    compute_cycles: 2.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1538
+    inBytes: 6144
+    inElems: 1536
+    inList:
+    - add_emb.out
+    - drop_emb.ratio
+    - drop_emb.training_mode
+    inParamCount: 0
+    input_tensors: add_emb.out[1x32x48]:float32;drop_emb.ratio[]:float32;drop_emb.training_mode[]:bool
+    instr_count: 3072
+    instrs:
+        mov: 1536
+        mul: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 7.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 1
+    opclass: None
+    opname: drop_emb
+    opnum: 3
+    optype: Dropout
+    outActCount: 1536
+    outBytes: 6144
+    outElems: 1536
+    outList:
+    - drop_emb.out
+    output_tensors: drop_emb.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: FP32
+    ramp_penalty: 200.0
+    removed: true
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}, {"layout": null, "memory":
+        null, "dtype": "bool"}], "outputs": [{"layout": null, "memory": null, "dtype":
+        "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 6.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: add_emb
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3264
+    inElems: 1632
+    inList:
+    - drop_emb.out
+    - t0.ln_attn_in.scale
+    - t0.ln_attn_in.bias
+    inParamCount: 96
+    input_tensors: drop_emb.out[1x32x48]:float32;t0.ln_attn_in.scale[48]:float32;t0.ln_attn_in.bias[48]:float32
+    instr_count: 9344
+    instrs:
+        add: 3104
+        div: 64
+        mac: 1536
+        mul: 3072
+        rsqrt: 32
+        sub: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ln_attn_in
+    opnum: 4
+    optype: LayerNormalization
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.ln_attn_in.out
+    output_tensors: t0.ln_attn_in.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}, {"layout": null, "memory":
+        null, "dtype": "float32"}], "outputs": [{"layout": null, "memory": null, "dtype":
+        "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: t0.ln_attn_in.scale[48]:float32;t0.ln_attn_in.bias[48]:float32
+-   attrs:
+        perm:
+        - 1
+        - 0
+    compute_cycles: 2.0
+    cycles: 263.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 228.0
+    ideal_msecs: 0.00016170212765957449
+    inActCount: 0
+    inBytes: 13824
+    inElems: 6912
+    inList:
+    - t0.attn.wqkv_proj.param
+    inParamCount: 6912
+    input_tensors: t0.attn.wqkv_proj.param[144x48]:float32
+    instr_count: 6912
+    instrs:
+        mov: 6912
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 14.0
+    mem_rd_util: 0.04298245614035087
+    mem_util: 0.0
+    mem_wr_cycles: 14.0
+    mem_wr_util: 0.04298245614035087
+    memory_traffic: 0.0
+    msecs: 0.00018652482269503545
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.wqkv_proj.transpose
+    opnum: 5
+    optype: Transpose
+    outActCount: 6912
+    outBytes: 13824
+    outElems: 6912
+    outList:
+    - t0.attn.wqkv_proj.transpose.out
+    output_tensors: t0.attn.wqkv_proj.transpose.out[48x144]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 2.0
+    vector_pipe_util: 0.006578947368421052
+    weight_tensors: t0.attn.wqkv_proj.param[144x48]:float32
+-   attrs: {}
+    compute_cycles: 3.0
+    cycles: 262.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 227.0
+    ideal_msecs: 0.00016099290780141845
+    inActCount: 8448
+    inBytes: 16896
+    inElems: 8448
+    inList:
+    - t0.ln_attn_in.out
+    - t0.attn.wqkv_proj.transpose.out
+    inParamCount: 0
+    input_tensors: t0.ln_attn_in.out[1x32x48]:float32;t0.attn.wqkv_proj.transpose.out[48x144]:float32
+    instr_count: 221184
+    instrs:
+        mac: 221184
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 3.0
+    matrix_pipe_util: 0.009911894273127754
+    mem_rd_cycles: 17.0
+    mem_rd_util: 0.05242290748898678
+    mem_util: 0.0
+    mem_wr_cycles: 10.0
+    mem_wr_util: 0.030837004405286344
+    memory_traffic: 0.0
+    msecs: 0.0001858156028368794
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.wqkv_proj.matmul
+    opnum: 6
+    optype: MatMul
+    outActCount: 4608
+    outBytes: 9216
+    outElems: 4608
+    outList:
+    - t0.attn.wqkv_proj.matmul.out
+    output_tensors: t0.attn.wqkv_proj.matmul.out[1x32x144]:float32
+    pipe: TENSOR_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 2.0
+    vector_pipe_util: 0.006607929515418503
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.wqkv_proj.matmul
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 4608
+    inBytes: 9504
+    inElems: 4752
+    inList:
+    - t0.attn.wqkv_proj.matmul.out
+    - t0.attn.wqkv_proj.bias
+    inParamCount: 144
+    input_tensors: t0.attn.wqkv_proj.matmul.out[1x32x144]:float32;t0.attn.wqkv_proj.bias[144]:float32
+    instr_count: 4608
+    instrs:
+        add: 4608
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 10.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 10.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.wqkv_proj.add_bias
+    opnum: 7
+    optype: Add
+    outActCount: 4608
+    outBytes: 9216
+    outElems: 4608
+    outList:
+    - t0.attn.wqkv_proj.add_bias.out
+    output_tensors: t0.attn.wqkv_proj.add_bias.out[1x32x144]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: t0.attn.wqkv_proj.bias[144]:float32
+-   attrs:
+        axis: 2
+    compute_cycles: 1.0
+    cycles: 253.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 220.0
+    ideal_msecs: 0.00015602836879432625
+    inActCount: 4611
+    inBytes: 9222
+    inElems: 4611
+    inList:
+    - t0.attn.wqkv_proj.add_bias.out
+    - t0.attn.wqkv_split.in2
+    inParamCount: 0
+    input_tensors: t0.attn.wqkv_proj.add_bias.out[1x32x144]:float32;t0.attn.wqkv_split.in2[3]:int64
+    instr_count: 4608
+    instrs:
+        mov: 4608
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 10.0
+    mem_rd_util: 0.031818181818181815
+    mem_util: 0.0
+    mem_wr_cycles: 10.0
+    mem_wr_util: 0.031818181818181815
+    memory_traffic: 0.0
+    msecs: 0.0001794326241134752
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.wqkv_split
+    opnum: 8
+    optype: Split
+    outActCount: 4608
+    outBytes: 9216
+    outElems: 4608
+    outList:
+    - t0.attn.wqkv_split_0
+    - t0.attn.wqkv_split_1
+    - t0.attn.wqkv_split_2
+    output_tensors: t0.attn.wqkv_split_0[1x32x48]:float32;t0.attn.wqkv_split_1[1x32x48]:float32;t0.attn.wqkv_split_2[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}, {"layout": null, "memory": null,
+        "dtype": "float32"}, {"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 1.0
+    vector_pipe_util: 0.003409090909090909
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 1540
+    inBytes: 3080
+    inElems: 1540
+    inList:
+    - t0.attn.wqkv_split_0
+    - t0.attn.view.impl_19.fixshape
+    inParamCount: 0
+    input_tensors: t0.attn.wqkv_split_0[1x32x48]:float32;t0.attn.view.impl_19.fixshape[4]:int64
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.view.impl_19
+    opnum: 9
+    optype: Reshape
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.view.impl_19.out
+    output_tensors: t0.attn.view.impl_19.out[1x32x3x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 3.0
+    vector_pipe_util: 0.010817307692307692
+    weight_tensors: ''
+-   attrs:
+        perm:
+        - 0
+        - 2
+        - 1
+        - 3
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.view.impl_19
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - t0.attn.view.impl_19.out
+    inParamCount: 0
+    input_tensors: t0.attn.view.impl_19.out[1x32x3x16]:float32
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.transpose.impl_20
+    opnum: 10
+    optype: Transpose
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.transpose.impl_20.out
+    output_tensors: t0.attn.transpose.impl_20.out[1x3x32x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 1540
+    inBytes: 3080
+    inElems: 1540
+    inList:
+    - t0.attn.wqkv_split_1
+    - t0.attn.view.impl_21.fixshape
+    inParamCount: 0
+    input_tensors: t0.attn.wqkv_split_1[1x32x48]:float32;t0.attn.view.impl_21.fixshape[4]:int64
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.view.impl_21
+    opnum: 11
+    optype: Reshape
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.view.impl_21.out
+    output_tensors: t0.attn.view.impl_21.out[1x32x3x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 5.0
+    vector_pipe_util: 0.018028846153846156
+    weight_tensors: ''
+-   attrs:
+        perm:
+        - 0
+        - 2
+        - 1
+        - 3
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.view.impl_21
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - t0.attn.view.impl_21.out
+    inParamCount: 0
+    input_tensors: t0.attn.view.impl_21.out[1x32x3x16]:float32
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.transpose.impl_22
+    opnum: 12
+    optype: Transpose
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.transpose.impl_22.out
+    output_tensors: t0.attn.transpose.impl_22.out[1x3x32x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs:
+        perm:
+        - 0
+        - 1
+        - 3
+        - 2
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.view.impl_21
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - t0.attn.transpose.impl_22.out
+    inParamCount: 0
+    input_tensors: t0.attn.transpose.impl_22.out[1x3x32x16]:float32
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.transpose.impl_23
+    opnum: 13
+    optype: Transpose
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.transpose.impl_23.out
+    output_tensors: t0.attn.transpose.impl_23.out[1x3x16x32]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 1540
+    inBytes: 3080
+    inElems: 1540
+    inList:
+    - t0.attn.wqkv_split_2
+    - t0.attn.view.impl_24.fixshape
+    inParamCount: 0
+    input_tensors: t0.attn.wqkv_split_2[1x32x48]:float32;t0.attn.view.impl_24.fixshape[4]:int64
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.view.impl_24
+    opnum: 14
+    optype: Reshape
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.view.impl_24.out
+    output_tensors: t0.attn.view.impl_24.out[1x32x3x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 3.0
+    vector_pipe_util: 0.010817307692307692
+    weight_tensors: ''
+-   attrs:
+        perm:
+        - 0
+        - 2
+        - 1
+        - 3
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.view.impl_24
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - t0.attn.view.impl_24.out
+    inParamCount: 0
+    input_tensors: t0.attn.view.impl_24.out[1x32x3x16]:float32
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.transpose.impl_25
+    opnum: 15
+    optype: Transpose
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.transpose.impl_25.out
+    output_tensors: t0.attn.transpose.impl_25.out[1x3x32x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 253.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 220.0
+    ideal_msecs: 0.00015602836879432625
+    inActCount: 3072
+    inBytes: 6144
+    inElems: 3072
+    inList:
+    - t0.attn.transpose.impl_20.out
+    - t0.attn.transpose.impl_23.out
+    inParamCount: 0
+    input_tensors: t0.attn.transpose.impl_20.out[1x3x32x16]:float32;t0.attn.transpose.impl_23.out[1x3x16x32]:float32
+    instr_count: 49152
+    instrs:
+        mac: 49152
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 1.0
+    matrix_pipe_util: 0.003409090909090909
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.02227272727272727
+    mem_util: 0.0
+    mem_wr_cycles: 7.0
+    mem_wr_util: 0.04136363636363636
+    memory_traffic: 0.0
+    msecs: 0.0001794326241134752
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.matmul.impl_26
+    opnum: 16
+    optype: MatMul
+    outActCount: 3072
+    outBytes: 6144
+    outElems: 3072
+    outList:
+    - t0.attn.matmul.impl_26.out
+    output_tensors: t0.attn.matmul.impl_26.out[1x3x32x32]:float32
+    pipe: TENSOR_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 10.0
+    vector_pipe_util: 0.03409090909090909
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.matmul.impl_26
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 3073
+    inBytes: 6146
+    inElems: 3073
+    inList:
+    - t0.attn.matmul.impl_26.out
+    - sqrt_dH
+    inParamCount: 0
+    input_tensors: t0.attn.matmul.impl_26.out[1x3x32x32]:float32;sqrt_dH[]:float32
+    instr_count: 3072
+    instrs:
+        mul: 3072
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 7.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.mul.impl_27
+    opnum: 17
+    optype: Mul
+    outActCount: 3072
+    outBytes: 6144
+    outElems: 3072
+    outList:
+    - t0.attn.mul.impl_27.out
+    output_tensors: t0.attn.mul.impl_27.out[1x3x32x32]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 7.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.matmul.impl_26
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 3072
+    inBytes: 12288
+    inElems: 3072
+    inList:
+    - t0.attn.mul.impl_27.out
+    inParamCount: 0
+    input_tensors: t0.attn.mul.impl_27.out[1x3x32x32]:float32
+    instr_count: 15360
+    instrs:
+        add: 3072
+        cmp: 3072
+        div: 3072
+        exp: 3072
+        sub: 3072
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 13.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 13.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.qk_softmax
+    opnum: 18
+    optype: Softmax
+    outActCount: 3072
+    outBytes: 12288
+    outElems: 3072
+    outList:
+    - t0.attn.qk_softmax.out
+    output_tensors: t0.attn.qk_softmax.out[1x3x32x32]:float32
+    pipe: CUDA_CORE
+    precision: FP32
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs:
+        prob: 0.1
+        train_mode: true
+    compute_cycles: 2.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 3074
+    inBytes: 12288
+    inElems: 3072
+    inList:
+    - t0.attn.qk_softmax.out
+    - t0.attn.drop_attn.ratio
+    - t0.attn.drop_attn.training_mode
+    inParamCount: 0
+    input_tensors: t0.attn.qk_softmax.out[1x3x32x32]:float32;t0.attn.drop_attn.ratio[]:float32;t0.attn.drop_attn.training_mode[]:bool
+    instr_count: 6144
+    instrs:
+        mov: 3072
+        mul: 3072
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 13.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 13.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.drop_attn
+    opnum: 19
+    optype: Dropout
+    outActCount: 3072
+    outBytes: 12288
+    outElems: 3072
+    outList:
+    - t0.attn.drop_attn.out
+    output_tensors: t0.attn.drop_attn.out[1x3x32x32]:float32
+    pipe: CUDA_CORE
+    precision: FP32
+    ramp_penalty: 200.0
+    removed: true
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}, {"layout": null, "memory":
+        null, "dtype": "bool"}], "outputs": [{"layout": null, "memory": null, "dtype":
+        "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 247.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 214.0
+    ideal_msecs: 0.00015177304964539008
+    inActCount: 4608
+    inBytes: 9216
+    inElems: 4608
+    inList:
+    - t0.attn.drop_attn.out
+    - t0.attn.transpose.impl_25.out
+    inParamCount: 0
+    input_tensors: t0.attn.drop_attn.out[1x3x32x32]:float32;t0.attn.transpose.impl_25.out[1x3x32x16]:float32
+    instr_count: 49152
+    instrs:
+        mac: 49152
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 1.0
+    matrix_pipe_util: 0.003504672897196261
+    mem_rd_cycles: 10.0
+    mem_rd_util: 0.03271028037383177
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.01308411214953271
+    memory_traffic: 0.0
+    msecs: 0.00017517730496453902
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.matmul.impl_28
+    opnum: 20
+    optype: MatMul
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.matmul.impl_28.out
+    output_tensors: t0.attn.matmul.impl_28.out[1x3x32x16]:float32
+    pipe: TENSOR_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs:
+        perm:
+        - 0
+        - 2
+        - 1
+        - 3
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 1536
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - t0.attn.matmul.impl_28.out
+    inParamCount: 0
+    input_tensors: t0.attn.matmul.impl_28.out[1x3x32x16]:float32
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.transpose.impl_29
+    opnum: 21
+    optype: Transpose
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.transpose.impl_29.out
+    output_tensors: t0.attn.transpose.impl_29.out[1x32x3x16]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 1.0
+    vector_pipe_util: 0.003605769230769231
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 240.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 208.0
+    ideal_msecs: 0.00014751773049645389
+    inActCount: 1539
+    inBytes: 3078
+    inElems: 1539
+    inList:
+    - t0.attn.transpose.impl_29.out
+    - t0.attn.view.impl_30.fixshape
+    inParamCount: 0
+    input_tensors: t0.attn.transpose.impl_29.out[1x32x3x16]:float32;t0.attn.view.impl_30.fixshape[3]:int64
+    instr_count: 1536
+    instrs:
+        mov: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.013461538461538462
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013461538461538462
+    memory_traffic: 0.0
+    msecs: 0.00017021276595744682
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.view.impl_30
+    opnum: 22
+    optype: Reshape
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.view.impl_30.out
+    output_tensors: t0.attn.view.impl_30.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "int64"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 1.0
+    vector_pipe_util: 0.003605769230769231
+    weight_tensors: ''
+-   attrs:
+        perm:
+        - 1
+        - 0
+    compute_cycles: 1.0
+    cycles: 242.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 210.0
+    ideal_msecs: 0.00014893617021276596
+    inActCount: 0
+    inBytes: 4608
+    inElems: 2304
+    inList:
+    - t0.attn.w0_proj.param
+    inParamCount: 2304
+    input_tensors: t0.attn.w0_proj.param[48x48]:float32
+    instr_count: 2304
+    instrs:
+        mov: 2304
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 5.0
+    mem_rd_util: 0.016666666666666663
+    mem_util: 0.0
+    mem_wr_cycles: 5.0
+    mem_wr_util: 0.016666666666666663
+    memory_traffic: 0.0
+    msecs: 0.00017163120567375886
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.w0_proj.transpose
+    opnum: 23
+    optype: Transpose
+    outActCount: 2304
+    outBytes: 4608
+    outElems: 2304
+    outList:
+    - t0.attn.w0_proj.transpose.out
+    output_tensors: t0.attn.w0_proj.transpose.out[48x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 1.0
+    vector_pipe_util: 0.0035714285714285718
+    weight_tensors: t0.attn.w0_proj.param[48x48]:float32
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 244.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 212.0
+    ideal_msecs: 0.000150354609929078
+    inActCount: 3840
+    inBytes: 7680
+    inElems: 3840
+    inList:
+    - t0.attn.view.impl_30.out
+    - t0.attn.w0_proj.transpose.out
+    inParamCount: 0
+    input_tensors: t0.attn.view.impl_30.out[1x32x48]:float32;t0.attn.w0_proj.transpose.out[48x48]:float32
+    instr_count: 73728
+    instrs:
+        mac: 73728
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 1.0
+    matrix_pipe_util: 0.003537735849056604
+    mem_rd_cycles: 8.0
+    mem_rd_util: 0.02641509433962264
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.01320754716981132
+    memory_traffic: 0.0
+    msecs: 0.0001730496453900709
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.w0_proj.matmul
+    opnum: 24
+    optype: MatMul
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.w0_proj.matmul.out
+    output_tensors: t0.attn.w0_proj.matmul.out[1x32x48]:float32
+    pipe: TENSOR_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 2.0
+    vector_pipe_util: 0.007075471698113208
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.attn.w0_proj.matmul
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3168
+    inElems: 1584
+    inList:
+    - t0.attn.w0_proj.matmul.out
+    - t0.attn.w0_proj.bias
+    inParamCount: 48
+    input_tensors: t0.attn.w0_proj.matmul.out[1x32x48]:float32;t0.attn.w0_proj.bias[48]:float32
+    instr_count: 1536
+    instrs:
+        add: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.w0_proj.add_bias
+    opnum: 25
+    optype: Add
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.attn.w0_proj.add_bias.out
+    output_tensors: t0.attn.w0_proj.add_bias.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: t0.attn.w0_proj.bias[48]:float32
+-   attrs:
+        prob: 0.1
+        train_mode: true
+    compute_cycles: 2.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1538
+    inBytes: 6144
+    inElems: 1536
+    inList:
+    - t0.attn.w0_proj.add_bias.out
+    - t0.attn.drop_resid.ratio
+    - t0.attn.drop_resid.training_mode
+    inParamCount: 0
+    input_tensors: t0.attn.w0_proj.add_bias.out[1x32x48]:float32;t0.attn.drop_resid.ratio[]:float32;t0.attn.drop_resid.training_mode[]:bool
+    instr_count: 3072
+    instrs:
+        mov: 1536
+        mul: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 7.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.attn.drop_resid
+    opnum: 26
+    optype: Dropout
+    outActCount: 1536
+    outBytes: 6144
+    outElems: 1536
+    outList:
+    - t0.attn.drop_resid.out
+    output_tensors: t0.attn.drop_resid.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: FP32
+    ramp_penalty: 200.0
+    removed: true
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}, {"layout": null, "memory":
+        null, "dtype": "bool"}], "outputs": [{"layout": null, "memory": null, "dtype":
+        "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 243.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 211.0
+    ideal_msecs: 0.00014964539007092197
+    inActCount: 3072
+    inBytes: 6144
+    inElems: 3072
+    inList:
+    - drop_emb.out
+    - t0.attn.drop_resid.out
+    inParamCount: 0
+    input_tensors: drop_emb.out[1x32x48]:float32;t0.attn.drop_resid.out[1x32x48]:float32
+    instr_count: 1536
+    instrs:
+        add: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.023222748815165877
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.013270142180094787
+    memory_traffic: 0.0
+    msecs: 0.0001723404255319149
+    op_rpt_count: 1
+    opclass: None
+    opname: basic_llm.add.impl_31
+    opnum: 27
+    optype: Add
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - basic_llm.add.impl_31.out
+    output_tensors: basic_llm.add.impl_31.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 8.0
+    vector_pipe_util: 0.028436018957345974
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 6.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: basic_llm.add.impl_31
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3264
+    inElems: 1632
+    inList:
+    - basic_llm.add.impl_31.out
+    - t0.ln_mlp_in.scale
+    - t0.ln_mlp_in.bias
+    inParamCount: 96
+    input_tensors: basic_llm.add.impl_31.out[1x32x48]:float32;t0.ln_mlp_in.scale[48]:float32;t0.ln_mlp_in.bias[48]:float32
+    instr_count: 9344
+    instrs:
+        add: 3104
+        div: 64
+        mac: 1536
+        mul: 3072
+        rsqrt: 32
+        sub: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ln_mlp_in
+    opnum: 28
+    optype: LayerNormalization
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.ln_mlp_in.out
+    output_tensors: t0.ln_mlp_in.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}, {"layout": null, "memory":
+        null, "dtype": "float32"}], "outputs": [{"layout": null, "memory": null, "dtype":
+        "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: t0.ln_mlp_in.scale[48]:float32;t0.ln_mlp_in.bias[48]:float32
+-   attrs:
+        perm:
+        - 1
+        - 0
+    compute_cycles: 2.0
+    cycles: 274.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 238.0
+    ideal_msecs: 0.00016879432624113474
+    inActCount: 0
+    inBytes: 18432
+    inElems: 9216
+    inList:
+    - t0.ff1.param
+    inParamCount: 9216
+    input_tensors: t0.ff1.param[192x48]:float32
+    instr_count: 9216
+    instrs:
+        mov: 9216
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 19.0
+    mem_rd_util: 0.05588235294117646
+    mem_util: 0.0
+    mem_wr_cycles: 19.0
+    mem_wr_util: 0.05588235294117646
+    memory_traffic: 0.0
+    msecs: 0.00019432624113475177
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ff1.transpose
+    opnum: 29
+    optype: Transpose
+    outActCount: 9216
+    outBytes: 18432
+    outElems: 9216
+    outList:
+    - t0.ff1.transpose.out
+    output_tensors: t0.ff1.transpose.out[48x192]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 2.0
+    vector_pipe_util: 0.0063025210084033615
+    weight_tensors: t0.ff1.param[192x48]:float32
+-   attrs: {}
+    compute_cycles: 4.0
+    cycles: 260.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 226.0
+    ideal_msecs: 0.0001602836879432624
+    inActCount: 10752
+    inBytes: 21504
+    inElems: 10752
+    inList:
+    - t0.ln_mlp_in.out
+    - t0.ff1.transpose.out
+    inParamCount: 0
+    input_tensors: t0.ln_mlp_in.out[1x32x48]:float32;t0.ff1.transpose.out[48x192]:float32
+    instr_count: 294912
+    instrs:
+        mac: 294912
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 9.0
+    matrix_pipe_util: 0.02986725663716814
+    mem_rd_cycles: 22.0
+    mem_rd_util: 0.06814159292035397
+    mem_util: 0.0
+    mem_wr_cycles: 13.0
+    mem_wr_util: 0.012389380530973451
+    memory_traffic: 0.0
+    msecs: 0.00018439716312056736
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ff1.matmul
+    opnum: 30
+    optype: MatMul
+    outActCount: 6144
+    outBytes: 12288
+    outElems: 6144
+    outList:
+    - t0.ff1.matmul.out
+    output_tensors: t0.ff1.matmul.out[1x32x192]:float32
+    pipe: TENSOR_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 11.0
+    vector_pipe_util: 0.03650442477876106
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 2.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.ff1.matmul
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 6144
+    inBytes: 12672
+    inElems: 6336
+    inList:
+    - t0.ff1.matmul.out
+    - t0.ff1.bias
+    inParamCount: 192
+    input_tensors: t0.ff1.matmul.out[1x32x192]:float32;t0.ff1.bias[192]:float32
+    instr_count: 6144
+    instrs:
+        add: 6144
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 13.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 13.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ff1.add_bias
+    opnum: 31
+    optype: Add
+    outActCount: 6144
+    outBytes: 12288
+    outElems: 6144
+    outList:
+    - t0.ff1.add_bias.out
+    output_tensors: t0.ff1.add_bias.out[1x32x192]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: t0.ff1.bias[192]:float32
+-   attrs:
+        perm:
+        - 1
+        - 0
+    compute_cycles: 2.0
+    cycles: 274.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 238.0
+    ideal_msecs: 0.00016879432624113474
+    inActCount: 0
+    inBytes: 18432
+    inElems: 9216
+    inList:
+    - t0.ff2.param
+    inParamCount: 9216
+    input_tensors: t0.ff2.param[48x192]:float32
+    instr_count: 9216
+    instrs:
+        mov: 9216
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 19.0
+    mem_rd_util: 0.05588235294117646
+    mem_util: 0.0
+    mem_wr_cycles: 19.0
+    mem_wr_util: 0.05588235294117646
+    memory_traffic: 0.0
+    msecs: 0.00019432624113475177
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ff2.transpose
+    opnum: 32
+    optype: Transpose
+    outActCount: 9216
+    outBytes: 18432
+    outElems: 9216
+    outList:
+    - t0.ff2.transpose.out
+    output_tensors: t0.ff2.transpose.out[192x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: MEM
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 2.0
+    vector_pipe_util: 0.0063025210084033615
+    weight_tensors: t0.ff2.param[48x192]:float32
+-   attrs: {}
+    compute_cycles: 4.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.ff1.matmul
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 15360
+    inBytes: 30720
+    inElems: 15360
+    inList:
+    - t0.ff1.add_bias.out
+    - t0.ff2.transpose.out
+    inParamCount: 0
+    input_tensors: t0.ff1.add_bias.out[1x32x192]:float32;t0.ff2.transpose.out[192x48]:float32
+    instr_count: 294912
+    instrs:
+        mac: 294912
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 31.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ff2.matmul
+    opnum: 33
+    optype: MatMul
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.ff2.matmul.out
+    output_tensors: t0.ff2.matmul.out[1x32x48]:float32
+    pipe: TENSOR_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs: {}
+    compute_cycles: 1.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.ff1.matmul
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3168
+    inElems: 1584
+    inList:
+    - t0.ff2.matmul.out
+    - t0.ff2.bias
+    inParamCount: 48
+    input_tensors: t0.ff2.matmul.out[1x32x48]:float32;t0.ff2.bias[48]:float32
+    instr_count: 1536
+    instrs:
+        add: 1536
+    is_input_node: true
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.ff2.add_bias
+    opnum: 34
+    optype: Add
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.ff2.add_bias.out
+    output_tensors: t0.ff2.add_bias.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}], "outputs": [{"layout":
+        null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: t0.ff2.bias[48]:float32
+-   attrs: {}
+    compute_cycles: 5.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: true
+    fused_with_op: t0.ff1.matmul
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1536
+    inBytes: 3072
+    inElems: 1536
+    inList:
+    - t0.ff2.add_bias.out
+    inParamCount: 0
+    input_tensors: t0.ff2.add_bias.out[1x32x48]:float32
+    instr_count: 13824
+    instrs:
+        add: 3072
+        mul: 9216
+        tanh: 1536
+    is_input_node: false
+    is_output_node: false
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 4.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 4.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.gelu
+    opnum: 35
+    optype: Gelu
+    outActCount: 1536
+    outBytes: 3072
+    outElems: 1536
+    outList:
+    - t0.gelu.out
+    output_tensors: t0.gelu.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: BF16
+    ramp_penalty: 200.0
+    removed: false
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"}],
+        "outputs": [{"layout": null, "memory": null, "dtype": "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+-   attrs:
+        prob: 0.1
+        train_mode: true
+    compute_cycles: 2.0
+    cycles: 0.0
+    domain: ttsim.common
+    fused: false
+    fused_with_op: NA
+    ideal_cycles: 0.0
+    ideal_msecs: 0.0
+    inActCount: 1538
+    inBytes: 6144
+    inElems: 1536
+    inList:
+    - t0.gelu.out
+    - t0.drop_mlp.ratio
+    - t0.drop_mlp.training_mode
+    inParamCount: 0
+    input_tensors: t0.gelu.out[1x32x48]:float32;t0.drop_mlp.ratio[]:float32;t0.drop_mlp.training_mode[]:bool
+    instr_count: 3072
+    instrs:
+        mov: 1536
+        mul: 1536
+    is_input_node: true
+    is_output_node: true
+    matrix_cycles: 0.0
+    matrix_pipe_util: 0.0
+    mem_rd_cycles: 7.0
+    mem_rd_util: 0.0
+    mem_util: 0.0
+    mem_wr_cycles: 7.0
+    mem_wr_util: 0.0
+    memory_traffic: 0.0
+    msecs: 0.0
+    op_rpt_count: 3
+    opclass: None
+    opname: t0.drop_mlp
+    opnum: 36
+    optype: Dropout
+    outActCount: 1536
+    outBytes: 6144
+    outElems: 1536
+    outList:
+    - t0.drop_mlp.out
+    output_tensors: t0.drop_mlp.out[1x32x48]:float32
+    pipe: CUDA_CORE
+    precision: FP32
+    ramp_penalty: 200.0
+    removed: true
+    rsrc_bnck: NA
+    tensor_attributes: '{"inputs": [{"layout": null, "memory": null, "dtype": "float32"},
+        {"layout": null, "memory": null, "dtype": "float32"}, {"layout": null, "memory":
+        null, "dtype": "bool"}], "outputs": [{"layout": null, "memory": null, "dtype":
+        "float32"}]}'
+    uses_perf_lookup: false
+    vector_cycles: 0.0
+    vector_pipe_util: 0.0
+    weight_tensors: ''
+wlgroup: TTSIM
+wlinstance: gpt_nano
+wlname: basic_llm

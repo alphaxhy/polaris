@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: (C) 2025 Tenstorrent AI ULC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Multi-A100 Architecture Specifications
+# =======================================
+# Each A100 GPU is identical to config/a100.yaml.  The multi-device
+# parameters (num_devices, interconnect_bw_GBps) enable tensor-parallel
+# simulation across multiple GPUs.
+#
+# Two interconnect variants:
+#   - NVSwitch DGX A100:  600 GB/s bidirectional per GPU
+#   - PCIe 4.0 x16:       32 GB/s bidirectional per GPU
+#
+# For tensor-parallel all-reduce: 2 × output_size / interconnect_bw per matmul.
+#   (reduce-scatter + all-gather via NVSwitch tree or PCIe ring)
+
+ipblocks:
+    -   name: ga100_sm
+        iptype: compute
+        l2_cache:
+            num_banks: 40
+            bytes_per_clk_per_bank: 128
+        pipes:
+        -   name: tensor_core
+            num_units   : 4
+            freq_MHz    : 1410
+            systolic_depth: 1
+            instructions:
+            -   {name: mac, tpt: { bf16: 256, fp16: 256, tf32: 128, int8: 512, fp64: 32 }}
+
+        -   name: cuda_core
+            num_units   : 64
+            freq_MHz    : 1410
+            instructions:
+            -   {name: add,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: sub,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: mul,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: mac,   tpt: { fp32: 1.0, fp64: 0.5, int32: 1.0 }}
+            -   {name: div,   tpt: { fp32: 0.5, fp64: 0.25 }}
+            -   {name: exp,   tpt: { fp32: 0.5 }}
+            -   {name: sqrt,  tpt: { fp32: 0.5 }}
+            -   {name: rsqrt, tpt: { fp32: 0.5 }}
+            -   {name: log,   tpt: { fp32: 0.5 }}
+            -   {name: tanh,  tpt: { fp32: 0.25 }}
+            -   {name: sin,   tpt: { fp32: 0.5 }}
+            -   {name: cos,   tpt: { fp32: 0.5 }}
+            -   {name: mov,   tpt: { fp32: 1.0 }}
+            -   {name: max,   tpt: { fp32: 1.0 }}
+            -   {name: min,   tpt: { fp32: 1.0 }}
+            -   {name: cmp,   tpt: { fp32: 1.0 }}
+            -   {name: reciprocal, tpt: { fp32: 0.5 }}
+
+    -   name: hbm2e
+        iptype: memory
+        technology: HBM2e
+        data_bits : 1024
+        data_rate : 1
+        freq_MHz  : 1328
+        size_GB   : 80
+        stacks    : 6
+        transfer_rate_GTs : 15.936
+
+packages:
+    -   name: A100_NVSwitch
+        instances:
+        -   name: a100_8gpu_nvswitch
+            # 8 GPUs with NVSwitch interconnect — 600 GB/s per GPU bidirectional
+            # Typical in DGX A100 systems
+            num_devices: 8
+            interconnect_bw_GBps: 600.0
+            ipgroups:
+            -   ipname: ga100_sm
+                iptype: compute
+                num_units   : 108
+                ramp_penalty: 200
+                ip_overrides:
+                    pipes.tensor_core.freq_MHz: 1410
+                    pipes.cuda_core.freq_MHz: 1410
+            -   ipname: hbm2e
+                iptype: memory
+                num_units: 1
+
+    -   name: A100_PCIe
+        instances:
+        -   name: a100_pcie_8gpu
+            # 8 GPUs with PCIe 4.0 x16 interconnect — 32 GB/s per GPU bidirectional
+            # Each GPU has x16 slot; cross-GPU traffic goes through PCIe switch fabric.
+            # All-reduce bandwidth is ~16 GB/s per direction per GPU.
+            # Communication becomes the bottleneck for large activation all-reduces.
+            num_devices: 8
+            interconnect_bw_GBps: 32.0
+            ipgroups:
+            -   ipname: ga100_sm
+                iptype: compute
+                num_units   : 108
+                ramp_penalty: 200
+                ip_overrides:
+                    pipes.tensor_core.freq_MHz: 1410
+                    pipes.cuda_core.freq_MHz: 1410
+            -   ipname: hbm2e
+                iptype: memory
+                num_units: 1
+
+        -   name: a100_pcie_4gpu
+            # 4 GPUs with PCIe 4.0 x16 — 32 GB/s per GPU bidirectional
+            num_devices: 4
+            interconnect_bw_GBps: 32.0
+            ipgroups:
+            -   ipname: ga100_sm
+                iptype: compute
+                num_units   : 108
+                ramp_penalty: 200
+                ip_overrides:
+                    pipes.tensor_core.freq_MHz: 1410
+                    pipes.cuda_core.freq_MHz: 1410
+            -   ipname: hbm2e
+                iptype: memory
+                num_units: 1
+
+        -   name: a100_pcie_2gpu
+            # 2 GPUs with PCIe 4.0 x16 — 32 GB/s per GPU bidirectional
+            num_devices: 2
+            interconnect_bw_GBps: 32.0
+            ipgroups:
+            -   ipname: ga100_sm
+                iptype: compute
+                num_units   : 108
+                ramp_penalty: 200
+                ip_overrides:
+                    pipes.tensor_core.freq_MHz: 1410
+                    pipes.cuda_core.freq_MHz: 1410
+            -   ipname: hbm2e
+                iptype: memory
+                num_units: 1

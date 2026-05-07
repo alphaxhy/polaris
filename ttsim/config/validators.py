@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 Tenstorrent AI ULC
 # SPDX-License-Identifier: Apache-2.0
 import os
-from typing import Annotated, List, Literal, Optional
+from typing import Annotated, Any, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -238,6 +238,10 @@ class TTSimHLWlDevRunOpCSVPerfStats(BaseModel, extra='forbid'):
     mem_wr_cycles: float = Field(
         description = 'Number of cycles required for writing memory during the execution this operator'
     )
+    comm_cycles: int = Field(
+        default=0,
+        description = 'Inter-device communication cycles (all-reduce overhead in tensor-parallel mode)'
+    )
     ramp_penalty: float = Field(
         description = 'Ramp Penalty cycles (roughly speaking, the time required for ramping the operator execution till the entire system is loaded)'
     )
@@ -319,6 +323,7 @@ class TTSimHLWlDevRunOperatorPerfStats(BaseModel, extra='forbid'):
     compute_cycles: float
     mem_rd_cycles: float
     mem_wr_cycles: float
+    comm_cycles: int = 0
     ramp_penalty: float
     rsrc_bnck: TypeResourceName
     ideal_cycles: float
@@ -334,6 +339,7 @@ class TTSimHLWlDevRunOperatorPerfStats(BaseModel, extra='forbid'):
     memory_traffic: float
     mem_util: float
     uses_perf_lookup: bool
+    calc_details: Optional[Any] = None
 
 class TTSimHLWlDevRunPerfStats(BaseModel, extra='forbid'):
     """
@@ -392,6 +398,10 @@ class TTSimHLRunSummaryRow(BaseModel, extra='forbid'):
     tot_vector_pipe_util  : float
     tot_mem_rd_util       : float
     tot_mem_wr_util       : float
+    tot_comm_cycles       : int        = 0
+    tot_comm_msecs        : float      = 0.0
+    num_devices           : int        = 1
+    interconnect_bw_GBps  : float      = 0.0
 
 class TTSimHLRunSummary(BaseModel, extra='forbid'):
     summary: list[TTSimHLRunSummaryRow]

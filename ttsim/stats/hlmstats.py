@@ -351,6 +351,9 @@ class HLMStats:
         statP = self.stat_dir / statF
 
         if self.flag_dump_stats_csv:
+            # Strip calc_details (nested dict) from CSV — only meaningful in structured YAML/JSON
+            for _rec in opstats_tbl:
+                _rec.pop('calc_details', None)
             print_csv(opstats_tbl[0].keys(), opstats_tbl, statP)
 
         if self.outputfmt != OutputFormat.FMT_NONE:

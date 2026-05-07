@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: (C) 2025 Tenstorrent AI ULC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Minimal workload spec for A100 verification.
+# Reuses existing TTSIM workloads.
+workloads:
+  - api: TTSIM
+    name: basic_llm
+    basedir: workloads
+    module : BasicLLM.py
+    params :
+      vocab_sz             : 50257
+      drop_prob            : 0.1
+      attn_type            : causal
+      norm_type            : layer
+      positional_encoding  : learned
+      use_segment_embedding: False
+      bs                   : 1
+    instances:
+      gpt_nano  : { nL:  3, nH:  3, dE:   48, nW:   32}
+
+  - api: TTSIM
+    name: RESNET50
+    basedir: workloads
+    module : ResNet@basicresnet.py
+    params : {layers: [3,4,6,3], num_classes: 1000, num_channels: 3, bs: 1}
+    instances:
+      rn50_224x224 : { img_height: 224, img_width: 224 }
+
+  - api: TTSIM
+    name: llama32
+    basedir: workloads/llama32
+    module : Transformer@model.py
+    instances:
+      # Llama 3.2 8B — decode (seq_len=1)
+      # dim=4096, 32 layers, 32 heads, 8 KV heads (GQA), 128256 vocab, SwiGLU FFN
+      llama3_2_8b:
+        dim: 4096
+        n_layers: 32
+        n_heads: 32
+        n_kv_heads: 8
+        vocab_size: 128256
+        multiple_of: 256
+        ffn_dim_multiplier: 1.3125
+        max_batch_size: 2
+        max_seq_len: 8192
+        seq_len: 1
+        bs: 1
+
+      # Llama 3.2 70B — decode (seq_len=1)
+      # dim=8192, 80 layers, 64 heads, 8 KV heads (GQA), 128256 vocab, SwiGLU FFN
+      llama3_2_70b:
+        dim: 8192
+        n_layers: 80
+        n_heads: 64
+        n_kv_heads: 8
+        vocab_size: 128256
+        multiple_of: 256
+        ffn_dim_multiplier: 1.3125
+        max_batch_size: 2
+        max_seq_len: 8192
+        seq_len: 1
+        bs: 1

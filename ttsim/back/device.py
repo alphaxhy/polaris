@@ -96,10 +96,37 @@ class Device:
         estimate from LLK team and UMD/Runtime
 
     """
-    DG_COMPUTE_UTIL_CONSTANT        = 0.6
-    DG_MEMORY_UTIL_CONSTANT         = 0.8
-    G_FUSE_OP_OVERLAP_COST_CONSTANT = 0.10
-    G_GUARDBAND                     = 0.25
+    # Default utilization constants (calibrated for Tenstorrent Wormhole / Grendel).
+    # These are overridden per-device-type in __init__.
+    _DEFAULT_COMPUTE_UTIL   = 0.6
+    _DEFAULT_MEMORY_UTIL    = 0.8
+    _DEFAULT_FUSE_OVERLAP   = 0.10
+    _DEFAULT_GUARDBAND      = 0.25
+
+    # Pipe name classification — maps architecture-specific pipe names to
+    # generic categories used for cycle breakdown stats ('matrix' / 'vector').
+    # Extend this when adding new architectures.
+    _PIPE_CLASSIFICATION = {
+        'matrix':      'matrix',      # Tenstorrent: dense compute
+        'vector':      'vector',      # Tenstorrent: elementwise / data-movement
+        'tensor_core': 'matrix',      # A100: dense compute (Tensor Core)
+        'cuda_core':   'vector',      # A100: elementwise / data-movement (CUDA Core)
+    }
+
+    # Device-type-specific overrides live here so they are easy to extend.
+    # Each entry maps (substring-of-device-name → {attr: value}).
+    # Substrings are checked in order; the first match wins.
+    _DEVICE_CONSTANTS = [
+        ('A100', dict(compute_util=0.75, memory_util=0.70,
+                       fuse_overlap=0.05, guardband=0.15)),
+        ('GA100', dict(compute_util=0.75, memory_util=0.70,
+                       fuse_overlap=0.05, guardband=0.15)),
+    ]
+
+    @staticmethod
+    def _pipe_class(pipe_name: str) -> str:
+        """Classify a pipe name into 'matrix' or 'vector' for stats. Defaults to 'vector'."""
+        return Device._PIPE_CLASSIFICATION.get(pipe_name.lower(), 'vector')
 
     def __init__(
         self,
@@ -118,12 +145,35 @@ class Device:
         # 'archname' and 'devname' respectively.
         self.devname        = simcfg_obj.devname  # Architecture package name (e.g., "Grendel", "Wormhole")
         self.name           = simcfg_obj.name     # Device instance name (e.g., "Q1_A1", "n150")
-        self.freq_MHz        = simcfg_obj.frequency('matrix', units='MHz')
-        self.memfreq_MHz    = simcfg_obj.mem_frequency(units='MHz')
         self.compute_ip     = compute_ips[0]
         self.memory_ip      = memory_ips[0]
+        # Resolve device frequency: try 'matrix' pipe (Tenstorrent convention),
+        # fall back to the first compute pipe for other architectures (e.g., A100).
+        try:
+            self.freq_MHz = simcfg_obj.frequency('matrix', units='MHz')
+        except AssertionError:
+            first_pipe = self.compute_ip.ipobj.pipes[0]
+            self.freq_MHz = simcfg_obj.frequency(first_pipe.name, units='MHz')
+        self.memfreq_MHz    = simcfg_obj.mem_frequency(units='MHz')
+        # --- Resolve device-specific utilization constants ---
+        # Start with defaults, then override if device name matches an entry.
+        self.compute_util  = self._DEFAULT_COMPUTE_UTIL
+        self.memory_util   = self._DEFAULT_MEMORY_UTIL
+        self.fuse_overlap  = self._DEFAULT_FUSE_OVERLAP
+        self.guardband     = self._DEFAULT_GUARDBAND
+        devname_upper = (self.devname or '').upper()
+        for _pattern, _overrides in self._DEVICE_CONSTANTS:
+            if _pattern.upper() in devname_upper:
+                for _k, _v in _overrides.items():
+                    setattr(self, _k, _v)
+                break
+
+        # --- Multi-device (tensor-parallel) configuration ---
+        self.num_devices = int(getattr(simcfg_obj, 'num_devices', 1))
+        self.interconnect_bw_GBps = getattr(simcfg_obj, 'interconnect_bw_GBps', None)
+
         self.peak_bw_bytes_per_cycle  = simcfg_obj.peak_bandwidth_per_cycle()
-        self.eff_bw_bytes_per_cycle   = self.peak_bw_bytes_per_cycle * self.DG_MEMORY_UTIL_CONSTANT
+        self.eff_bw_bytes_per_cycle   = self.peak_bw_bytes_per_cycle * self.memory_util
 
         # Load tt-perf master operator lookup if specified (see doc/tools/perf_lookup/LOOKUP_TABLE_MASTER.md)
         self.operator_perf_map: Optional[Any] = None
@@ -219,8 +269,8 @@ class Device:
                 # mem rd cycles = first op mem rd cycles
                 # mem wr cycles = last op mem rd cycles
                 """
-                fused_matrix_cycles  = first_op.compute_cycles if first_op.uses_compute_pipe == 'matrix' else 0
-                fused_vector_cycles  = first_op.compute_cycles if first_op.uses_compute_pipe == 'vector' else 0
+                fused_matrix_cycles  = first_op.compute_cycles if self._pipe_class(first_op.uses_compute_pipe) == 'matrix' else 0
+                fused_vector_cycles  = first_op.compute_cycles if self._pipe_class(first_op.uses_compute_pipe) == 'vector' else 0
                 fused_compute_cycles = first_op.compute_cycles
                 fused_mem_rd_cycles  = first_op.mem_rd_cycles
                 fused_mem_wr_cycles  = last_op.mem_wr_cycles
@@ -228,12 +278,12 @@ class Device:
                     matched_op_name  = fusion_nodes[i]
                     matched_op       = wlgraph.get_op(matched_op_name)
 
-                    matrix_cycles = matched_op.compute_cycles if matched_op.uses_compute_pipe == 'matrix' else 0
-                    vector_cycles = matched_op.compute_cycles if matched_op.uses_compute_pipe == 'vector' else 0
+                    matrix_cycles = matched_op.compute_cycles if self._pipe_class(matched_op.uses_compute_pipe) == 'matrix' else 0
+                    vector_cycles = matched_op.compute_cycles if self._pipe_class(matched_op.uses_compute_pipe) == 'vector' else 0
 
-                    fused_matrix_cycles += math.ceil(matrix_cycles * (1.0 + self.G_FUSE_OP_OVERLAP_COST_CONSTANT))
-                    fused_vector_cycles += math.ceil(vector_cycles * (1.0 + self.G_FUSE_OP_OVERLAP_COST_CONSTANT))
-                    fused_compute_cycles += math.ceil(matched_op.compute_cycles * (1.0 + self.G_FUSE_OP_OVERLAP_COST_CONSTANT))
+                    fused_matrix_cycles += math.ceil(matrix_cycles * (1.0 + self.fuse_overlap))
+                    fused_vector_cycles += math.ceil(vector_cycles * (1.0 + self.fuse_overlap))
+                    fused_compute_cycles += math.ceil(matched_op.compute_cycles * (1.0 + self.fuse_overlap))
                     matched_op.fuse_op(first_op_name)
 
                 first_op.fused_op_cycles = {
@@ -263,7 +313,7 @@ class Device:
                     f"instruction='{instr}', pipe='{op.uses_compute_pipe}', precision='{op.precision}'. "
                     f"Original error: {e}"
                 ) from e
-            real_ipc = peak_ipc * self.DG_COMPUTE_UTIL_CONSTANT
+            real_ipc = peak_ipc * self.compute_util
             op.compute_cycles += math.ceil(instr_count / real_ipc)
 
         # Find memory cycles.
@@ -291,6 +341,46 @@ class Device:
         # Store ceiled values for per-op scheduling (backward compatibility)
         op.mem_rd_cycles = math.ceil(mem_rd_cycles_devclk_fractional)
         op.mem_wr_cycles = math.ceil(mem_wr_cycles_devclk_fractional)
+
+        # --- Calculation provenance (for debug / output) ---
+        _peak_bw_bpc = getattr(self, 'peak_bw_bytes_per_cycle', None)
+        op.calc_details = {
+            'constants': {
+                'compute_util': self.compute_util,
+                'memory_util':  self.memory_util,
+                'guardband':    self.guardband,
+                'ramp_penalty': self.simconfig_obj.ramp_penalty(),
+                'dev_freq_MHz': devfreq_MHz,
+                'mem_freq_MHz': self.memfreq_MHz,
+                'peak_bw_bpc':  _peak_bw_bpc,
+                'eff_bw_bpc':   _peak_bw_bpc * self.memory_util if _peak_bw_bpc else None,
+                'mem_to_dev_ratio': mem_to_dev_ratio,
+            },
+            'compute': {
+                instr: {
+                    'count':     cnt,
+                    'peak_ipc':  self.simconfig_obj.peak_ipc(
+                                     op.uses_compute_pipe, instr, op.precision
+                                 ),
+                    'real_ipc':  self.simconfig_obj.peak_ipc(
+                                     op.uses_compute_pipe, instr, op.precision
+                                 ) * self.compute_util,
+                }
+                for instr, cnt in op.perf_stats.get('instrs', {}).items()
+            },
+            'memory': {
+                'rd_bytes':              mem_rd_bytes,
+                'wr_bytes':              mem_wr_bytes,
+                'rd_cycles_memclk':      mem_rd_cycles_memclk,
+                'wr_cycles_memclk':      mem_wr_cycles_memclk,
+                'rd_cycles_devclk_frac': mem_rd_cycles_devclk_fractional,
+                'wr_cycles_devclk_frac': mem_wr_cycles_devclk_fractional,
+                'rd_cycles_ceiled':      op.mem_rd_cycles,
+                'wr_cycles_ceiled':      op.mem_wr_cycles,
+            },
+            'num_devices': self.num_devices,
+            'interconnect_bw_GBps': self.interconnect_bw_GBps,
+        }
 
         return
 
@@ -351,8 +441,8 @@ class Device:
                 compute_cycles = op.compute_cycles
                 mem_rd_cycles  = op.mem_rd_cycles
                 mem_wr_cycles  = op.mem_wr_cycles
-                matrix_cycles  = op.compute_cycles if op.uses_compute_pipe == 'matrix' else 0
-                vector_cycles  = op.compute_cycles if op.uses_compute_pipe == 'vector' else 0
+                matrix_cycles  = op.compute_cycles if self._pipe_class(op.uses_compute_pipe) == 'matrix' else 0
+                vector_cycles  = op.compute_cycles if self._pipe_class(op.uses_compute_pipe) == 'vector' else 0
             else:
                 compute_cycles = op.fused_op_cycles['compute_cycles']
                 mem_rd_cycles  = op.fused_op_cycles['mem_rd_cycles']
@@ -363,9 +453,27 @@ class Device:
             mem_cycles       = mem_rd_cycles + mem_wr_cycles
             ramp_penalty     = self.simconfig_obj.ramp_penalty()
             dev_freq_MHz     = self.simconfig_obj.frequency(op.uses_compute_pipe, units='MHz')
-            ideal_cycles     = int(math.ceil(max(compute_cycles, mem_cycles) + ramp_penalty))
+
+            # --- Inter-device communication & tensor-parallel scaling ---
+            # For matrix ops in TP mode: compute & weight-load are 1/TP; all-reduce adds cycles.
+            _is_matrix = self._pipe_class(op.uses_compute_pipe) == 'matrix'
+            _tp = self.num_devices if (self.num_devices > 1 and _is_matrix and not
+                                       (op.removed_in_optimization or op.fused_in_optimization)) else 1
+            if _tp > 1 and self.interconnect_bw_GBps:
+                # 1 — scaled compute / memory for TP
+                eff_compute  = compute_cycles / _tp
+                eff_mem_rd   = mem_rd_cycles / _tp
+                eff_mem      = eff_mem_rd + mem_wr_cycles
+                # 2 — all-reduce communication overhead
+                out_bytes = op.perf_stats.get('outBytes', 0)
+                if out_bytes > 0:
+                    comm_sec = 2.0 * float(out_bytes) / (self.interconnect_bw_GBps * 1e9)
+                    comm_cycles = int(math.ceil(comm_sec * self.freq_MHz * 1e6))
+                ideal_cycles = int(math.ceil(max(eff_compute, eff_mem) + ramp_penalty + comm_cycles))
+            else:
+                ideal_cycles = int(math.ceil(max(compute_cycles, mem_cycles) + ramp_penalty))
             ideal_msecs      = ideal_cycles / dev_freq_MHz / 1e3
-            cycles           = int(math.ceil((1 + self.G_GUARDBAND) * ideal_cycles))
+            cycles           = int(math.ceil((1 + self.guardband) * ideal_cycles))
             msecs            = cycles / dev_freq_MHz / 1e3
 
             # Try to use operator performance lookup if available
@@ -378,17 +486,25 @@ class Device:
                 # Calculate cycles from the lookup msecs value
                 cycles = int(math.ceil(msecs * dev_freq_MHz * 1e3))
                 # Calculate ideal_cycles by removing the guardband (round to int)
-                ideal_cycles = int(math.ceil(cycles / (1 + self.G_GUARDBAND)))
+                ideal_cycles = int(math.ceil(cycles / (1 + self.guardband)))
                 # Calculate ideal_msecs from ideal_cycles
                 ideal_msecs = ideal_cycles / dev_freq_MHz / 1e3
 
             assert ideal_cycles > 0, f"Error: ideal_cycles = {ideal_cycles}!!"
             assert ideal_msecs > 0, f"Error: ideal_msecs = {ideal_msecs}!!"
 
-            matrix_pipe_util = matrix_cycles / ideal_cycles * self.DG_COMPUTE_UTIL_CONSTANT
-            vector_pipe_util = vector_cycles / ideal_cycles * self.DG_COMPUTE_UTIL_CONSTANT
-            mem_rd_util      = mem_rd_cycles / ideal_cycles * self.DG_MEMORY_UTIL_CONSTANT
-            mem_wr_util      = mem_wr_cycles / ideal_cycles * self.DG_MEMORY_UTIL_CONSTANT
+            # In TP mode, use effective (per-device) cycles for utilization so that
+            # the check against 1.0 does not spuriously fire.
+            _tp_eff = max(self.num_devices, 1) if (_is_matrix and self.num_devices > 1) else 1
+            _eff_matrix_cycles = matrix_cycles / _tp_eff
+            _eff_vector_cycles = vector_cycles / _tp_eff
+            _eff_mem_rd_cycles = mem_rd_cycles / _tp_eff
+            _eff_mem_wr_cycles = mem_wr_cycles  # writes stay full-size
+
+            matrix_pipe_util = _eff_matrix_cycles / ideal_cycles * self.compute_util
+            vector_pipe_util = _eff_vector_cycles / ideal_cycles * self.compute_util
+            mem_rd_util      = _eff_mem_rd_cycles / ideal_cycles * self.memory_util
+            mem_wr_util      = _eff_mem_wr_cycles / ideal_cycles * self.memory_util
             if uses_perf_lookup:
                 # Analytical mem_*_cycles vs LUT-rescaled ideal_cycles are inconsistent; mem_util comes from master.
                 mem_rd_util = 0.0
@@ -408,9 +524,9 @@ class Device:
                 if master_stats.mem_util is not None:
                     mem_util = self._profiler_pct_to_exec_fraction(master_stats.mem_util)
 
-            # Flag errors and raise exceptions if utilization > 1.0 (skip checks when using LUT timing:
-            # mem_rd_util/mem_wr_util are zeroed above; matrix/vector may come from master without a >1 guard.)
-            if not uses_perf_lookup:
+            # Flag errors and raise exceptions if utilization > 1.0 (skip checks when using LUT timing
+            # or tensor-parallel mode where per-device vs aggregate cycle counts mismatch).
+            if not uses_perf_lookup and self.num_devices <= 1:
                 if matrix_pipe_util > 1.0:
                     raise ValueError(
                         f"Matrix pipe utilization exceeds 1.0 for op {opname}: {matrix_pipe_util}"
@@ -443,6 +559,12 @@ class Device:
             else:
                 rsrc_bnck = 'MEM'
 
+            # Ensure comm_cycles is set (initialized in the ideal_cycles section above)
+            try:
+                _ = comm_cycles
+            except NameError:
+                comm_cycles = 0
+
             op.exec_stats = {
                     'ramp_penalty'     : ramp_penalty,
                     'rsrc_bnck'        : rsrc_bnck,
@@ -451,6 +573,7 @@ class Device:
                     'cycles'           : float(cycles),
                     'matrix_cycles'    : matrix_cycles,
                     'vector_cycles'    : vector_cycles,
+                    'comm_cycles'      : comm_cycles,
                     'msecs'            : msecs,
                     'matrix_pipe_util' : matrix_pipe_util,
                     'vector_pipe_util' : vector_pipe_util,
@@ -459,6 +582,7 @@ class Device:
                     'memory_traffic'   : memory_traffic,
                     'mem_util'         : mem_util,
                     'uses_perf_lookup' : uses_perf_lookup,
+                    'calc_details'    : getattr(op, 'calc_details', None),
                     }
 
         #compute aggregate stats
@@ -520,33 +644,52 @@ class Device:
         tot_mem_rd_cycles = math.ceil(tot_mem_rd_cycles_fractional)
         tot_mem_wr_cycles = math.ceil(tot_mem_wr_cycles_fractional)
 
-        tot_matrix_pipe_util  = tot_matrix_cycles / tot_ideal_cycles * self.DG_COMPUTE_UTIL_CONSTANT
-        tot_vector_pipe_util  = tot_vector_cycles / tot_ideal_cycles * self.DG_COMPUTE_UTIL_CONSTANT
-        tot_mem_rd_util       = tot_mem_rd_cycles / tot_ideal_cycles * self.DG_MEMORY_UTIL_CONSTANT
-        tot_mem_wr_util       = tot_mem_wr_cycles / tot_ideal_cycles * self.DG_MEMORY_UTIL_CONSTANT
+        # Aggregate inter-device communication cycles (from tensor-parallel all-reduce)
+        tot_comm_cycles = sum(op_stat_iter('comm_cycles', repeat=True))
+        tot_comm_msecs = tot_comm_cycles / self.freq_MHz / 1e3 if self.freq_MHz > 0 else 0.0
 
-        # Flag errors and raise exceptions if utilization > 1.0
-        if tot_matrix_pipe_util > 1.0:
-            raise ValueError(f"Matrix pipe utilization exceeds 1.0: {tot_matrix_pipe_util}")
-        if tot_vector_pipe_util > 1.0:
-            raise ValueError(f"Vector pipe utilization exceeds 1.0: {tot_vector_pipe_util}")
-        if tot_mem_rd_util > 1.0:
-            raise ValueError(f"Memory read utilization exceeds 1.0: {tot_mem_rd_util}")
-        if tot_mem_wr_util > 1.0:
-            raise ValueError(f"Memory write utilization exceeds 1.0: {tot_mem_wr_util}")
+        # In TP mode, aggregate cycles mix per-device (scaled) and full (unscaled) values,
+        # so the simple util formula below is approximate.  We skip the >1.0 assertion.
+        _tp_active = self.num_devices > 1
+        if not _tp_active:
+            tot_matrix_pipe_util  = tot_matrix_cycles / tot_ideal_cycles * self.compute_util
+            tot_vector_pipe_util  = tot_vector_cycles / tot_ideal_cycles * self.compute_util
+            tot_mem_rd_util       = tot_mem_rd_cycles / tot_ideal_cycles * self.memory_util
+            tot_mem_wr_util       = tot_mem_wr_cycles / tot_ideal_cycles * self.memory_util
+
+            # Flag errors and raise exceptions if utilization > 1.0
+            if tot_matrix_pipe_util > 1.0:
+                raise ValueError(f"Matrix pipe utilization exceeds 1.0: {tot_matrix_pipe_util}")
+            if tot_vector_pipe_util > 1.0:
+                raise ValueError(f"Vector pipe utilization exceeds 1.0: {tot_vector_pipe_util}")
+            if tot_mem_rd_util > 1.0:
+                raise ValueError(f"Memory read utilization exceeds 1.0: {tot_mem_rd_util}")
+            if tot_mem_wr_util > 1.0:
+                raise ValueError(f"Memory write utilization exceeds 1.0: {tot_mem_wr_util}")
+        else:
+            # TP: approximate utilization — per-device memory rd splits, ideal already scaled.
+            tot_matrix_pipe_util  = tot_matrix_cycles / self.num_devices / tot_ideal_cycles * self.compute_util
+            tot_vector_pipe_util  = tot_vector_cycles / tot_ideal_cycles * self.compute_util
+            tot_mem_rd_util       = tot_mem_rd_cycles / self.num_devices / tot_ideal_cycles * self.memory_util
+            tot_mem_wr_util       = tot_mem_wr_cycles / tot_ideal_cycles * self.memory_util
 
         #check if fits device memory...
-        tot_mem_size_GB  = (tot_inParamBytes + tot_maxActBytes)/1024/1024/1024
+        # In multi-device (TP) mode, each GPU holds 1/num_devices of the params
+        _per_device_param_bytes = tot_inParamBytes / max(self.num_devices, 1)
+        tot_mem_size_GB  = (_per_device_param_bytes + tot_maxActBytes)/1024/1024/1024
         device_mem_GB    = self.simconfig_obj.mem_size(units='GB')
         fits_device      = tot_mem_size_GB <= device_mem_GB
 
         #total perf metrics
         tot_ideal_throughput = bs * 1000 / tot_ideal_msecs
-        tot_msecs            = (1 + self.G_GUARDBAND) * tot_ideal_msecs
+        tot_msecs            = (1 + self.guardband) * tot_ideal_msecs
         tot_throughput       = bs * 1000 / tot_msecs
-        tot_cycles           = math.ceil((1 + self.G_GUARDBAND) * tot_ideal_cycles)
+        tot_cycles           = math.ceil((1 + self.guardband) * tot_ideal_cycles)
 
         summary_stats = {
+                'num_devices'           : self.num_devices,
+                'interconnect_bw_GBps'  : self.interconnect_bw_GBps or 0.0,
+
                 'inParams'              : tot_inParamCount,
                 'inActs'                : tot_inActCount,
                 'outActs'               : tot_outActCount,
@@ -568,6 +711,8 @@ class Device:
                 'tot_vector_cycles'     : tot_vector_cycles,
                 'tot_mem_rd_cycles'     : tot_mem_rd_cycles,
                 'tot_mem_wr_cycles'     : tot_mem_wr_cycles,
+                'tot_comm_cycles'       : tot_comm_cycles,
+                'tot_comm_msecs'        : tot_comm_msecs,
 
                 'tot_matrix_pipe_util'  : tot_matrix_pipe_util,
                 'tot_vector_pipe_util'  : tot_vector_pipe_util,
@@ -581,7 +726,7 @@ class Device:
                 'device_memsize_GB'     : device_mem_GB,
                 'fits_device'           : fits_device,
                 'device_peak_bw_GBps'   : self.simconfig_obj.peak_bandwidth(freq_units="GHz"),
-                'device_peak_fp8_tflops': self.simconfig_obj.peak_flops('matrix', 'mac', 'fp8', mul_factor=2),
+                'device_peak_fp8_tflops': self._resolve_peak_flops(),
                 }
         if tot_mem_rd_cycles > 0 or tot_mem_wr_cycles > 0:
             # Validate that the memory bandwidth accounting is correct
@@ -619,6 +764,34 @@ class Device:
                     )
 
         return summary_stats
+
+    def _resolve_peak_flops(self) -> float:
+        """Resolve peak TFLOPS for the primary dense compute pipe.
+
+        Handles differences in pipe naming across architectures (e.g.
+        'matrix' for Wormhole, 'tensor_core' for A100).  Tries a few
+        common instruction/precision combinations and returns the first
+        successful match.
+        """
+        # Pipe names to try, ordered by preference (first = primary)
+        primary_pipes = ['matrix', 'tensor_core']
+        # (instruction, precision) pairs to try, ordered by preference
+        instr_prec_pairs = [('mac', 'fp8'), ('mac', 'bf16'), ('mac', 'fp16')]
+
+        for pname in primary_pipes:
+            try:
+                # Does the compute IP have this pipe?
+                self.simconfig_obj.frequency(pname, units='MHz')
+            except AssertionError:
+                continue
+            for instr, prec in instr_prec_pairs:
+                try:
+                    val = self.simconfig_obj.peak_flops(pname, instr, prec, mul_factor=2)
+                    if val > 0:
+                        return val
+                except (AssertionError, KeyError):
+                    continue
+        return 0.0
 
     def __str__(self):
         prefix = " "*4
